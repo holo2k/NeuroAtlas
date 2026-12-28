@@ -1,0 +1,49 @@
+name: Check and deploy NeuroAtlas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neuroatlas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check JavaScript and package the site
+        run: |
+          for file in atlas.js content.js engine.js geometry-worker.js; do
+            node --check "$file"
+          done
+          python3 scripts/package.py "$RUNNER_TEMP/neuroatlas.zip" "$GITHUB_SHA"
+
+      - name: Deploy via the restricted SSH key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_HOST_KEY" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o ConnectTimeout=15 neuroatlas-deploy@31.57.40.204 < "$RUNNER_TEMP/neuroatlas.zip"
+
+      - name: Verify the deployed revision, cache and API health
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: bash scripts/check-live.sh "$GITHUB_SHA"

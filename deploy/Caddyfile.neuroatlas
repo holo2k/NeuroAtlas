@@ -1,0 +1,9 @@
+redir /neuroatlas /neuroatlas/ 308
+handle_path /neuroatlas/* {
+	root * /data/neuroatlas/current
+	@imagesAndFont path /previews/* /onest.woff2
+	header @imagesAndFont Cache-Control "public, max-age=3600"
+	@revalidate not path /previews/* /onest.woff2
+	header @revalidate Cache-Control "public, no-cache"
+	file_server
+}

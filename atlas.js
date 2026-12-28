@@ -1,0 +1,245 @@
+(() => {
+  const {models, glossary} = window.atlasContent;
+  const $ = (selector) => document.querySelector(selector);
+  const input = $("#q");
+  const results = $("#results");
+  const rail = $("#rail");
+  const poster = $("#poster");
+  const dialog = $("#guide");
+  const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+  const normalize = (text) => text.toLowerCase().replaceAll("ё", "е").trim();
+  const searchIndex = [
+    ...Object.entries(models).map(([id, m]) => ({id, model:true, name:m.name, latin:m.latin})),
+    ...Object.entries(glossary).map(([id, g]) => ({id, model:false, name:g[0], latin:g[1]}))
+  ].map(item => ({...item, key: normalize(item.name), latinKey: normalize(item.latin)}));
+  let activeModel = 7;
+  let activeChoice = -1;
+  let choices = [];
+  let engine;
+  let pending;
+  let showFull = false;
+
+  function structureCard(id) {
+    const item = glossary[id];
+    if (!item) return;
+    $("#info-card").hidden = false;
+    $("#info").innerHTML = '<section class="one"><h2>' + escape(item[0]) + '</h2><p class="la">' +
+      escape(item[1]) + '</p><p>' + escape(item[2]) + '</p></section>';
+  }
+
+  function showModel(id) {
+    const m = models[id];
+    if (!m) return;
+    if (poster.dataset.model !== String(id)) {
+      poster.dataset.model = id;
+      poster.src = "previews/" + id + ".webp";
+      $("#model-title").textContent = m.name;
+      $("#category").textContent = m.category;
+      $("#latin").textContent = m.latin;
+      $("#summary").textContent = m.summary;
+      $("#reading").textContent = m.pages;
+      for (const button of rail.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", button.dataset.d === String(id));
+      }
+      const landmarks = $("#landmarks");
+      landmarks.innerHTML = m.items.map(key => '<button data-id="' + key +
+        '" aria-pressed="false"><span class="marker"></span>' + escape(glossary[key][0]) +
+        icon("chevron") + '</button>').join("");
+    }
+    $("#mobile-model").value = id;
+    activeModel = id;
+  }
+
+  function showState(state, markup) {
+    showModel(state.d);
+    $("#info-card").hidden = !state.sel && !showFull;
+    if (!$("#info-card").hidden) $("#info").innerHTML = markup;
+    for (const button of $("#landmarks").querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", "i" + button.dataset.id === state.sel);
+    }
+  }
+
+  function choose(entry) {
+    showFull = false;
+    if (entry.model) {
+      showModel(Number(entry.id));
+      $("#info-card").hidden = true;
+      engine?.open(Number(entry.id));
+    } else {
+      structureCard(entry.id);
+      if (engine) {
+        try {
+          engine.find(Number(entry.id));
+        } catch (error) {
+          console.warn("Переход к структуре", error);
+          structureCard(entry.id);
+        }
+      }
+    }
+    if (!engine) pending = entry;
+  }
+
+  function closeSearch() {
+    results.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeChoice = -1;
+  }
+
+  function setChoice(index) {
+    activeChoice = index;
+    [...results.querySelectorAll("button")].forEach((option, i) => {
+      option.setAttribute("aria-selected", i === index);
+    });
+    input.setAttribute("aria-activedescendant", "result-" + index);
+    $("#result-" + index)?.scrollIntoView({block:"nearest"});
+  }
+
+  function updateSearch() {
+    const query = normalize(input.value);
+    input.closest(".search").classList.toggle("has-query", query.length > 0);
+    if (!query) {
+      closeSearch();
+      return;
+    }
+    const match = item => {
+      if (item.key === query || item.latinKey === query) return 0;
+      if (item.key.startsWith(query) || item.latinKey.startsWith(query)) return 1;
+      if (item.key.includes(query) || item.latinKey.includes(query)) return 2;
+      if (query.split(/\s+/).every(word => item.key.includes(word))) return 3;
+      return 4;
+    };
+    choices = searchIndex.map(item => [match(item),item]).filter(([rank]) => rank < 4)
+      .sort((a,b) => a[0]-b[0]).slice(0,8).map(([,item]) => item);
+    activeChoice = -1;
+    input.removeAttribute("aria-activedescendant");
+    results.innerHTML = choices.length ? choices.map((item, index) =>
+      '<button role="option" tabindex="-1" aria-selected="false" id="result-' + index +
+      '" data-index="' + index + '"><strong>' + escape(item.name) + '</strong><small>' +
+      escape(item.model ? "Модель · " + item.latin : item.latin) + '</small></button>').join("") :
+      '<p class="empty">Ничего не найдено</p>';
+    results.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  function useChoice(index) {
+    const entry = choices[index];
+    if (!entry) return;
+    choose(entry);
+    input.value = "";
+    input.closest(".search").classList.remove("has-query");
+    closeSearch();
+  }
+
+  input.addEventListener("input", updateSearch);
+  input.addEventListener("focus", updateSearch);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSearch();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (results.hidden) updateSearch();
+      if (!choices.length || results.hidden) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const next = activeChoice < 0 && direction < 0 ? choices.length - 1 :
+        (activeChoice + direction + choices.length) % choices.length;
+      setChoice(next);
+    } else if (event.key === "Enter" && !results.hidden) {
+      event.preventDefault();
+      useChoice(Math.max(0,activeChoice));
+    }
+  });
+  results.addEventListener("pointerdown", (event) => event.preventDefault());
+  results.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-index]");
+    if (option) useChoice(Number(option.dataset.index));
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!event.target.closest(".search")) closeSearch();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".search")) closeSearch();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !dialog.open &&
+        !event.target.matches("input,textarea,[contenteditable=true]")) {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+  $("#mobile-model").addEventListener("change", (event) => choose({id:event.target.value, model:true}));
+  rail.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-d]");
+    if (button) choose({id:button.dataset.d, model:true});
+  });
+  $("#landmarks").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-id]");
+    if (!button) return;
+    choose({id:button.dataset.id, model:false});
+  });
+  $("#show-notes").addEventListener("click", () => {
+    if (!engine) {
+      showGuide("sources");
+      return;
+    }
+    showFull = !showFull;
+    engine.info();
+    if (showFull) $("#info-card").scrollIntoView({block:"nearest"});
+  });
+  $("#camera-tools").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button?.id === "reset-camera") engine?.resetCamera();
+    else if (button?.dataset.zoom) engine?.zoom(Number(button.dataset.zoom));
+  });
+
+  function showGuide(type) {
+    $("#guide-body").innerHTML = type === "sources" ?
+      '<h2>Источники</h2><p><strong>Анатомия центральной нервной системы.</strong> Учебно-методическое пособие. Составители А. Савина и А. Беликова, УрФУ, Екатеринбург, 2026.</p><p>Геометрия взята из учебной HTML-модели Савиной А. И. и основана на BodyParts3D, © The Database Center for Life Science. Сетки в исходной модели упрощены, внутренние структуры и проводящие пути местами показаны схематично.</p><p><a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">Лицензия геометрии CC BY-SA 2.1 JP</a></p>' :
+      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. С клавиатуры работают стрелки, + и −.</li><li>Переключите режим просмотра, чтобы открыть срез или внутреннее строение. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
+    if (!dialog.open) dialog.showModal();
+  }
+  $("#help").onclick = () => showGuide("help");
+  $("#sources").onclick = () => showGuide("sources");
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+
+  showModel(activeModel);
+  window.atlasUI = {
+    update: showState,
+    model: () => activeModel,
+    ready(api) {
+      engine = api;
+      $("#status").textContent = "Интерактивная 3D-модель";
+      $("#load").hidden = true;
+      document.querySelectorAll("#bar button[disabled],#cam button[disabled],#camera-tools button[disabled]").forEach(button => button.disabled = false);
+      if (pending) {
+        const requested = pending;
+        pending = null;
+        choose(requested);
+      }
+    },
+    fallback() {
+      engine = undefined;
+      document.body.classList.remove("ok");
+      document.body.classList.add("no-3d");
+      $("#status").textContent = "Статический вид";
+      $("#load").textContent = "Не удалось запустить 3D. Доступны изображения моделей и справка.";
+      $("#load").hidden = false;
+    }
+  };
+  window.setTimeout(() => {
+    const script = document.createElement("script");
+    script.src = "engine.js";
+    script.addEventListener("error", window.atlasUI.fallback);
+    document.head.append(script);
+  }, 0);
+})();
+
