@@ -8,17 +8,17 @@
 
 :root {
   color-scheme: light;
-  --paper: #f7f3e9;
-  --ink: #1d2822;
-  --muted: #585e53;
-  --rule: #cec6b6;
-  --wash: #ece5d7;
-  --accent: #8c371f;
-  --stage: #1d3630;
-  --on-stage: #f8f2e3;
-  --stage-rule: #788e7b;
-  --serif: Georgia, "Times New Roman", serif;
-  font: 15px/1.53 Onest, system-ui, sans-serif;
+  --paper: #f2f5f4;
+  --ink: #172729;
+  --muted: #4a5b5e;
+  --rule: #c9d4d3;
+  --wash: #e0eae8;
+  --accent: #0e5e62;
+  --stage: #102b30;
+  --on-stage: #f0f7f7;
+  --stage-rule: #6a898e;
+  --sans: Onest, system-ui, sans-serif;
+  font: 15px/1.53 var(--sans);
 }
 
 *, *::before, *::after { box-sizing: border-box }
@@ -27,7 +27,7 @@ button, input, select { font: inherit; color: inherit }
 button { cursor: pointer }
 a { color: inherit }
 button:disabled { opacity: .5; cursor: default }
-:focus-visible { outline: 2px solid #a34a32; outline-offset: 3px }
+:focus-visible { outline: 2px solid #0e6970; outline-offset: 3px }
 [hidden] { display: none !important }
 h1, h2, h3, p { margin: 0 }
 svg {
@@ -39,36 +39,31 @@ svg {
   clip-path: inset(50%); overflow: hidden; white-space: nowrap; pointer-events: none;
 }
 
-.top { border-bottom: 1px solid var(--rule); position: relative; z-index: 4 }
+.top { background: #f8fafa; border-bottom: 1px solid var(--rule); position: relative; z-index: 4 }
 .top-inner, .layout, .footer { width: min(100%, 1590px); margin-inline: auto }
 .top-inner {
-  min-height: 77px; padding: 10px clamp(22px, 3.2vw, 52px);
+  min-height: 69px; padding: 10px clamp(22px, 3.2vw, 52px);
   display: flex; justify-content: space-between; align-items: center; gap: 20px;
 }
 .brand {
   display: flex; align-items: center; gap: 12px; color: var(--ink);
-  text-decoration: none; font: 700 26px/1.04 var(--serif);
+  text-decoration: none; font: 740 23px/1.08 var(--sans); letter-spacing: -.025em;
 }
 .brand small {
-  display: block; margin-top: 5px; color: var(--muted);
-  font: 500 11px/1.2 Onest, system-ui, sans-serif;
+  display: block; margin-top: 4px; color: var(--muted);
+  font: 500 12px/1.25 var(--sans); letter-spacing: 0;
 }
-.brand-mark {
-  width: 44px; height: 44px; display: grid; place-items: center;
-  border: 1px solid var(--accent); color: var(--accent);
-}
-.brand-mark svg { width: 27px; height: 27px }
 .top-actions { display: flex; align-items: center; gap: 22px }
 .help-button, .text-button, .structures-link {
   display: inline-flex; gap: 7px; align-items: center; min-height: 40px;
   padding: 0; background: none; border: 0; color: var(--accent);
   font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
 }
-.help-button { white-space: nowrap; font-size: 13px }
+.help-button { white-space: nowrap; font-size: 13px; text-decoration: none; padding-inline: 12px; border: 1px solid var(--rule) }
 .search { position: relative; width: clamp(250px, 29vw, 410px) }
 .search input {
   width: 100%; height: 42px; border: 1px solid var(--rule); border-radius: 2px;
-  background: #fffcf4; padding: 0 34px 0 36px; font-size: 14px;
+  background: #fbfdfc; padding: 0 34px 0 36px; font-size: 14px;
 }
 .search input::placeholder { color: var(--muted) }
 .search-icon { position: absolute; top: 11px; left: 10px; color: var(--muted); pointer-events: none }
@@ -95,10 +90,10 @@ svg {
 .layout {
   display: grid; grid-template-columns: minmax(150px, 180px) minmax(0, 1fr) minmax(210px, 260px);
   align-items: start; gap: clamp(20px, 2.5vw, 38px);
-  padding: 35px clamp(22px, 3.2vw, 52px) 32px;
+  padding: 25px clamp(22px, 3.2vw, 52px) 29px;
 }
 .catalog { min-width: 0; border-top: 1px solid var(--ink) }
-.catalog h2 { padding: 10px 0 7px; font: 700 21px/1.2 var(--serif) }
+.catalog h2 { padding: 9px 0 6px; font: 700 17px/1.2 var(--sans) }
 .rail-group + .rail-group { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--rule) }
 .rail-group p { padding: 6px 6px 3px; color: var(--muted); font-size: 11px; font-weight: 650 }
 #rail button {
@@ -116,18 +111,14 @@ svg {
 .model-heading { margin: 0 0 17px }
 #category { color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 5px }
 .model-heading h1 {
-  font: 700 clamp(38px, 4vw, 63px)/1.02 var(--serif);
+  font: 670 clamp(34px, 3.2vw, 49px)/1.05 var(--sans);
   letter-spacing: -.038em; overflow-wrap: anywhere;
 }
-.latin { margin-top: 7px; color: var(--muted); font: italic 17px/1.25 var(--serif) }
+.latin { margin-top: 6px; color: var(--muted); font: italic 15px/1.35 var(--sans) }
 .viewer { border: 1px solid var(--rule); overflow: hidden }
 #stage {
   position: relative; isolation: isolate; overflow: hidden;
   height: clamp(465px, 67vh, 810px); color: var(--on-stage); background: var(--stage);
-}
-.floor {
-  position: absolute; inset: auto 17% 79px; height: 1px;
-  background: #748e744f; pointer-events: none;
 }
 .poster {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -147,12 +138,12 @@ svg {
 #lines .on { stroke: #ffe09f; stroke-opacity: 1 }
 .lb {
   position: absolute; top: 0; left: 0; width: max-content; overflow-wrap: anywhere;
-  border: 1px solid var(--stage-rule); color: var(--on-stage); background: #263d34;
-  font-size: 12px; line-height: 1.28; padding: 5px 7px; pointer-events: auto; contain: layout style;
+  border: 1px solid var(--stage-rule); color: var(--on-stage); background: #19393e;
+  font-size: 13px; line-height: 1.28; padding: 5px 7px; pointer-events: auto; contain: layout style;
 }
 .lb.l { text-align: left }
 .lb.r { text-align: right }
-.lb.on { background: #efe0b3; color: #242519 }
+.lb.on { background: #e6ca82; color: #15292b }
 .lb.q { min-width: 36px; text-align: center; font-weight: 750 }
 #tip {
   position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none;
@@ -161,11 +152,11 @@ svg {
 .mode-badge {
   position: absolute; top: 13px; left: 13px; max-width: calc(100% - 74px);
   display: flex; align-items: center; gap: 7px; padding: 5px 8px;
-  border: 1px solid var(--stage-rule); background: var(--stage);
+  background: #17373b;
   font-size: 11px; font-weight: 650; pointer-events: none;
 }
 .mode-badge > span:first-child { width: 6px; height: 6px; border-radius: 50%; background: #ebc491; flex: none }
-.ok .mode-badge > span:first-child { background: #bad4a5 }
+.ok .mode-badge > span:first-child { background: #a2cbb8 }
 .camera-tools { position: absolute; top: 12px; right: 12px; display: grid; gap: 5px; visibility: hidden }
 .camera-tools button, #cam button {
   border: 1px solid var(--stage-rule); background: var(--stage); color: var(--on-stage);
@@ -183,7 +174,7 @@ svg {
 .ok .camera-tools, .ok #cam { visibility: visible }
 #cam button { flex: 1 0 auto; padding: 4px 9px; min-height: 34px; font-size: 12px; font-weight: 620 }
 #cam button + button { border-left: none }
-#stage button:focus-visible { outline: 2px solid #f6d395; outline-offset: -3px }
+#stage button:focus-visible { outline: 2px solid #f3d996; outline-offset: -3px }
 
 .launch-panel {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
@@ -192,12 +183,12 @@ svg {
   text-align: center;
 }
 #load { max-width: 280px; font-size: 13px }
-#load-progress { max-width: 138px; accent-color: #efc892 }
+#load-progress { max-width: 138px; accent-color: #b2d8d2 }
 .primary {
   min-height: 41px; padding: 6px 13px; border: 1px solid var(--accent);
-  background: var(--accent); color: #fffaf0; font-size: 13px; font-weight: 680;
+  background: var(--accent); color: #f9fdfc; font-size: 13px; font-weight: 680;
 }
-.launch-panel .primary { border-color: #f2e0bd; background: #f2e0bd; color: #283126 }
+.launch-panel .primary { border-color: #d7edeb; background: #d7edeb; color: #172d31 }
 
 .controls { padding: 11px 12px }
 .control-head, .seg, .view-actions, .switches, .mode-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
@@ -231,8 +222,8 @@ svg {
 .details { display: grid; gap: 19px; min-width: 0 }
 .card { border-top: 1px solid var(--rule); padding: 10px 0 0 }
 .card:first-child { border-color: var(--ink) }
-.card h2 { font: 700 22px/1.15 var(--serif); margin-bottom: 6px }
-.card h3 { font: 700 18px/1.2 var(--serif); margin-top: 7px }
+.card h2 { font: 700 17px/1.2 var(--sans); margin-bottom: 6px }
+.card h3 { font: 700 15px/1.25 var(--sans); margin-top: 7px }
 .card p, .card dd { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
 .card-heading, .reading-head { display: flex; align-items: center; gap: 8px }
 .card-heading .square, .reading-head > svg { display: none }
@@ -249,7 +240,7 @@ svg {
 .marker { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none }
 .text-button { min-height: 38px; font-size: 13px }
 .detail-card { grid-row: 2; background: var(--wash); padding: 10px 11px }
-.detail-card .la { font-family: var(--serif); font-style: italic; margin: 2px 0 7px }
+.detail-card .la { font-style: italic; margin: 2px 0 7px }
 .detail-card .one + .dv { border-top: 1px solid var(--rule); margin-top: 11px; padding-top: 7px }
 .detail-card dl, .detail-card dd { margin: 0 }
 .detail-card dt { color: var(--accent); font-size: 13px; font-weight: 720; margin-top: 5px }
@@ -266,8 +257,8 @@ dialog {
   max-width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto;
   border: 1px solid var(--rule); background: var(--paper); color: var(--ink); padding: 22px;
 }
-dialog::backdrop { background: #1d2822b8 }
-dialog h2 { margin-bottom: 9px; padding-right: 36px; font: 700 27px/1.1 var(--serif) }
+dialog::backdrop { background: #152629b8 }
+dialog h2 { margin-bottom: 9px; padding-right: 36px; font: 700 23px/1.15 var(--sans) }
 dialog p + p { margin-top: 9px }
 dialog ul { padding-inline-start: 20px }
 dialog li + li { margin-top: 7px }
@@ -285,14 +276,14 @@ dialog li + li { margin-top: 7px }
   border: 0; background: var(--paper); overflow: auto; overscroll-behavior: contain;
 }
 .viewer-header { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 7px 12px }
-.viewer-header h2 { font: 700 clamp(19px, 3vw, 28px)/1.2 var(--serif) }
+.viewer-header h2 { font: 700 clamp(17px, 2.4vw, 24px)/1.2 var(--sans) }
 .viewer-close { flex: none }
 .viewer-expanded #stage { flex: 1 0 170px; height: auto }
 .viewer-expanded .controls { flex: none }
 
 @media (hover: hover) {
   #rail button:hover, #landmarks button:hover, .results button:hover { background: var(--wash) }
-  .camera-tools button:hover, #cam button:hover { background: #3a5448 }
+  .camera-tools button:hover, #cam button:hover { background: #265058 }
   .primary:hover { filter: brightness(1.09) }
 }
 @media (max-width: 1060px) {
@@ -312,13 +303,11 @@ dialog li + li { margin-top: 7px }
     display: grid; grid-template-columns: 1fr auto; gap: 7px 12px;
     padding: max(8px, env(safe-area-inset-top)) 13px 10px;
   }
-  .brand { gap: 8px; font-size: 23px; min-height: 44px }
-  .brand-mark { width: 34px; height: 34px }
-  .brand-mark svg { width: 23px; height: 23px }
-  .brand small, .help-button span, .search kbd { display: none }
+  .brand { font-size: 21px; min-height: 44px }
+  .brand small, .search kbd { display: none }
   .top-actions { display: contents }
   .help-button {
-    grid-area: 1 / 2; display: grid; place-items: center; width: 44px; height: 44px;
+    grid-area: 1 / 2; display: grid; place-items: center; min-width: 70px; height: 44px;
     border: 1px solid var(--rule); text-decoration: none;
   }
   .search { grid-column: 1 / -1; width: 100% }
@@ -331,21 +320,20 @@ dialog li + li { margin-top: 7px }
   #rail { display: none }
   #mobile-model {
     display: block; flex: 1; min-width: 0; min-height: 44px; padding: 7px;
-    border: 1px solid var(--rule); border-radius: 2px; background: #fffcf4; font-size: 16px;
+    border: 1px solid var(--rule); border-radius: 2px; background: #fbfdfc; font-size: 16px;
   }
   .model-heading { margin: 15px 0 11px }
-  .model-heading h1 { font-size: clamp(31px, 8.7vw, 48px) }
+  .model-heading h1 { font-size: clamp(29px, 7.8vw, 45px) }
   #category { margin-bottom: 3px; font-size: 12px }
   .latin { margin-top: 4px; font-size: 15px }
   #stage { height: clamp(300px, 53svh, 555px) }
-  .floor { bottom: 69px }
   .mode-badge { left: 8px; top: 8px }
   .camera-tools { top: 8px; right: 8px; gap: 4px }
   .camera-tools button { min-width: 44px; min-height: 44px }
   #expand-viewer span { display: none }
   #cam { left: 7px; right: 7px; bottom: 7px; max-width: none; transform: none }
   #cam button { min-height: 44px; padding-inline: 6px }
-  .lb { font-size: 11px; padding: 4px 6px }
+  .lb { font-size: 12px; padding: 4px 6px }
   .controls { padding: 7px 8px }
   .control-head { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) }
   #view { overflow-x: auto; flex-wrap: nowrap; overscroll-behavior-inline: contain; padding: 3px 1px }

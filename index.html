@@ -11,7 +11,6 @@
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.8-1 3.5 3.5 0 0 0-2.8 5.3 4 4 0 0 0 1.8 6.8A3.5 3.5 0 0 0 12 18m0-13a3 3 0 0 1 5.8-1 3.5 3.5 0 0 1 2.8 5.3 4 4 0 0 1-1.8 6.8A3.5 3.5 0 0 1 12 18V5M5.2 16.1c.3-1.1 1-1.9 2.2-2.4m11.4 2.4c-.3-1.1-1-1.9-2.2-2.4M8 6.8c0 1.4 1 2.5 2.2 2.7m5.8-2.7c0 1.4-1 2.5-2.2 2.7"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.8c-1.1 1-1.8 1.4-1.8 2.7m0 3h.01"/></symbol>
     <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></symbol>
@@ -30,7 +29,7 @@
   </svg>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="#atlas"><span class="brand-mark"><svg><use href="#i-brain"/></svg></span><span>Нейроатлас<small>Анатомия центральной нервной системы</small></span></a>
+      <a class="brand" href="#atlas"><span>Нейроатлас<small>Анатомия центральной нервной системы</small></span></a>
       <div class="top-actions">
         <div class="search">
           <svg class="search-icon"><use href="#i-search"/></svg>
@@ -38,17 +37,17 @@
           <kbd aria-hidden="true">/</kbd>
           <div id="results" class="results" role="listbox" aria-label="Результаты поиска" hidden></div>
         </div>
-        <button id="help" class="help-button" aria-label="Как пользоваться" title="Как пользоваться"><svg><use href="#i-help"/></svg><span>Как пользоваться</span></button>
+        <button id="help" class="help-button" aria-label="Как пользоваться" title="Как пользоваться"><span>Справка</span></button>
       </div>
     </div>
   </header>
   <main id="atlas" class="layout">
     <nav class="catalog" aria-label="Модели">
       <h2>Модели</h2>
-      <div id="rail"><div class="rail-group"><p>Обзор</p><button data-d="0" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cube"/></svg>Весь головной мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="9" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-layers"/></svg>Разборный муляж<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
-<div class="rail-group"><p>Большой мозг</p><button data-d="7" aria-pressed="true"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Конечный мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="10" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Базальные ядра<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="6" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Промежуточный мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
-<div class="rail-group"><p>Ствол мозга и мозжечок</p><button data-d="5" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Средний мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="3" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мост<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="2" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Продолговатый мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="8" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Ромбовидная ямка<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="4" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мозжечок<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
-<div class="rail-group"><p>Спинной мозг</p><button data-d="1" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Спинной мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
+      <div id="rail"><div class="rail-group"><p>Обзор</p><button data-d="0" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cube"/></svg>Весь головной мозг</button><button data-d="9" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-layers"/></svg>Разборный муляж</button></div>
+<div class="rail-group"><p>Большой мозг</p><button data-d="7" aria-pressed="true"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Конечный мозг</button><button data-d="10" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Базальные ядра</button><button data-d="6" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Промежуточный мозг</button></div>
+<div class="rail-group"><p>Ствол мозга и мозжечок</p><button data-d="5" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Средний мозг</button><button data-d="3" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мост</button><button data-d="2" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Продолговатый мозг</button><button data-d="8" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Ромбовидная ямка</button><button data-d="4" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мозжечок</button></div>
+<div class="rail-group"><p>Спинной мозг</p><button data-d="1" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Спинной мозг</button></div></div>
       <select id="mobile-model" aria-label="Выбрать модель"><optgroup label="Обзор"><option value="0">Весь головной мозг</option><option value="9">Разборный муляж</option></optgroup><optgroup label="Большой мозг"><option value="7" selected>Конечный мозг</option><option value="10">Базальные ядра</option><option value="6">Промежуточный мозг</option></optgroup><optgroup label="Ствол мозга и мозжечок"><option value="5">Средний мозг</option><option value="3">Мост</option><option value="2">Продолговатый мозг</option><option value="8">Ромбовидная ямка</option><option value="4">Мозжечок</option></optgroup><optgroup label="Спинной мозг"><option value="1">Спинной мозг</option></optgroup></select>
     </nav>
     <section class="workspace" aria-labelledby="model-title">
@@ -63,7 +62,6 @@
           <button type="button" class="viewer-close" id="collapse-viewer" aria-label="Выйти из полноэкранного режима"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
         </header>
         <div id="stage">
-          <div class="floor"></div>
           <img id="poster" class="poster" src="previews/7.webp" alt="" width="540" height="370" fetchpriority="high">
           <canvas id="c" tabindex="0" aria-label="Трёхмерная модель. Стрелки вращают, плюс и минус меняют масштаб."></canvas>
           <svg id="lines" aria-hidden="true"></svg>
@@ -92,6 +90,7 @@
             </div>
             <div class="view-actions">
               <button class="toggle" id="lab" aria-pressed="false" disabled><svg><use href="#i-tag"/></svg><span>Подписи</span></button>
+              <button class="toggle" id="detail-quality" aria-pressed="false" disabled>Чёткость HD</button>
               <button class="toggle" id="quiz" aria-pressed="false" disabled><svg><use href="#i-eye"/></svg><span>Самопроверка</span></button>
             </div>
           </div>

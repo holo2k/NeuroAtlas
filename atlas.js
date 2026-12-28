@@ -12,6 +12,7 @@
   const startButton = $("#start-3d");
   const expandButton = $("#expand-viewer");
   const collapseButton = $("#collapse-viewer");
+  const detailQuality = $("#detail-quality");
   const touchLayout = matchMedia("(max-width: 700px), (pointer: coarse)");
   const params = new URLSearchParams(window.location.search);
   const retryModel = params.get("model");
@@ -32,6 +33,7 @@
   let pending;
   let showFull = false;
   let loadState = "idle";
+  let labelsManuallySet = false;
 
   function structureCard(id) {
     const item = glossary[id];
@@ -206,6 +208,37 @@
     engine.info();
     if (showFull) $("#info-card").scrollIntoView({block:"nearest"});
   });
+  function renderProfile(width, height, view) {
+    const mobile = touchLayout.matches;
+    const isSection = view === "cut" || view === "pl";
+    const hd = detailQuality.getAttribute("aria-pressed") === "true";
+    const maxPixels = hd ? 3200000 : mobile
+      ? (isSection ? 1200000 : 800000)
+      : (isSection ? 2450000 : 1650000);
+    const maxRatio = hd || (!mobile && isSection) ? 2 : mobile ? (isSection ? 1.5 : 1.25) : 1.65;
+    const samples = hd ? 680 : isSection ? (mobile ? 390 : 530) : (mobile ? 255 : 330);
+    return {
+      ratio: Math.min(window.devicePixelRatio || 1, maxRatio, Math.sqrt(maxPixels / (width * height))),
+      samples,
+    };
+  }
+
+  detailQuality.addEventListener("click", () => {
+    const enabled = detailQuality.getAttribute("aria-pressed") === "true";
+    detailQuality.setAttribute("aria-pressed", String(!enabled));
+    engine?.refreshResolution();
+  });
+
+  $("#lab").addEventListener("click", (event) => {
+    if (event.isTrusted) labelsManuallySet = true;
+  });
+  $("#view").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-v]");
+    const labels = $("#lab");
+    if (button?.dataset.v === "cut" && activeModel === 9 && !touchLayout.matches &&
+        !labelsManuallySet && labels.getAttribute("aria-pressed") !== "true") labels.click();
+  });
+
   function expandViewer(expanded) {
     viewer.classList.toggle("viewer-expanded", expanded);
     document.documentElement.classList.toggle("viewer-locked", expanded);
@@ -243,7 +276,7 @@
   function showGuide(type) {
     $("#guide-body").innerHTML = type === "sources" ?
       '<h2>Источники</h2><p><strong>Анатомия центральной нервной системы.</strong> Учебно-методическое пособие. Составители А. Савина и А. Беликова, УрФУ, Екатеринбург, 2026.</p><p>Геометрия взята из учебной HTML-модели Савиной А. И. и основана на BodyParts3D, © The Database Center for Life Science. Сетки в исходной модели упрощены, внутренние структуры и проводящие пути местами показаны схематично.</p><p><a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">Лицензия геометрии CC BY-SA 2.1 JP</a></p>' :
-      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. С клавиатуры работают стрелки, + и −.</li><li>Переключите режим просмотра, чтобы открыть срез или внутреннее строение. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
+      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. С клавиатуры работают стрелки, + и −. Чтобы рассмотреть мелкие структуры, разверните модель и включите «Чёткость HD».</li><li>Переключите режим просмотра, чтобы открыть срез или внутреннее строение. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
     if (!dialog.open) dialog.showModal();
   }
   $("#help").onclick = () => showGuide("help");
@@ -286,6 +319,7 @@
   window.atlasUI = {
     update: showState,
     model: () => activeModel,
+    renderProfile,
     ready(api) {
       engine = api;
       $("#status").textContent = "Интерактивная 3D-модель";
