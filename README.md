@@ -21,3 +21,11 @@ GitHub Actions проверяет JavaScript и целостность архи�
 На VPS публикацию выполняет отдельный пользователь `neuroatlas-deploy`. Его ключ запускает только обработчик `deploy/install-release.py`, установленный в `/usr/local/sbin/neuroatlas-release`. Обработчик загружает релизы в каталог `/data/neuroatlas` тома Caddy и атомарно переключает ссылку `current`. Workflow использует секреты репозитория `DEPLOY_SSH_KEY` и `DEPLOY_HOST_KEY`.
 
 Маршрут сайта задаёт `deploy/Caddyfile.neuroatlas`. На сервере Caddy подключает этот файл внутри блока `projectdomain.ru`.
+
+### Сайт на VPS
+
+Caddy завершает HTTPS и передаёт запросы пути `/neuroatlas/` на локальный Nginx из `deploy/compose.yaml`. Nginx привязан к `127.0.0.1:5284`, ограничивает частоту запросов и число одновременных загрузок геометрии. При превышении лимита он возвращает HTTP 429 с заголовком `Retry-After`. Конфигурация действует только для атласа.
+
+HTML, JavaScript и модель кешируются с проверкой ETag. Для миниатюр и шрифта задан час свежести. На телефонах и при включённой экономии трафика 3D загружается по кнопке. Поиск, изображения и описания доступны сразу.
+
+Скопируйте `deploy/compose.yaml` и `deploy/nginx.conf` в `/opt/course-apps/neuroatlas`, затем запустите там `docker compose up -d`. Caddy подключает `deploy/Caddyfile.neuroatlas` через файл `/data/neuroatlas/Caddyfile.routes`. GitHub Actions обновляет статическую сборку; конфигурацию Caddy и контейнера обновляют на сервере отдельно.

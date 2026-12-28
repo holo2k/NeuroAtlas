@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f5f4fb">
   <link rel="icon" href="data:,">
   <title>Нейроатлас · Анатомия ЦНС</title>
@@ -23,6 +24,7 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6a9 9 0 0 0-8-2v14a10 10 0 0 1 8 2 10 10 0 0 1 8-2V4a9 9 0 0 0-8 2Zm0 0v14"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19 11a7 7 0 0 0-12-5l-3 3m0-5v5h5m-4 4a7 7 0 0 0 12 5l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.2-5 9-5 9 5 9 5-3.2 5-9 5-9-5-9-5Z"/><circle cx="12" cy="12" r="1.8"/></symbol>
   </svg>
@@ -32,7 +34,7 @@
       <div class="top-actions">
         <div class="search">
           <svg class="search-icon"><use href="#i-search"/></svg>
-          <input id="q" type="search" role="combobox" aria-label="Найти структуру" aria-controls="results" aria-expanded="false" aria-autocomplete="list" placeholder="Найти структуру…" autocomplete="off">
+          <input id="q" type="search" role="combobox" aria-label="Найти структуру" aria-controls="results" aria-expanded="false" aria-autocomplete="list" placeholder="Модель или структура" autocomplete="off" enterkeyhint="search" autocapitalize="off">
           <kbd aria-hidden="true">/</kbd>
           <div id="results" class="results" role="listbox" aria-label="Результаты поиска" hidden></div>
         </div>
@@ -42,7 +44,7 @@
   </header>
   <main id="atlas" class="layout">
     <nav class="catalog" aria-label="Модели">
-      <h2>Модели <span>11</span></h2>
+      <h2>Модели</h2>
       <div id="rail"><div class="rail-group"><p>Обзор</p><button data-d="0" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cube"/></svg>Весь головной мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="9" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-layers"/></svg>Разборный муляж<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
 <div class="rail-group"><p>Большой мозг</p><button data-d="7" aria-pressed="true"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Конечный мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="10" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Базальные ядра<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="6" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Промежуточный мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
 <div class="rail-group"><p>Ствол мозга и мозжечок</p><button data-d="5" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Средний мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="3" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мост<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="2" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Продолговатый мозг<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="8" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Ромбовидная ямка<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-d="4" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мозжечок<svg class="nav-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
@@ -55,16 +57,21 @@
         <h1 id="model-title">Конечный мозг</h1>
         <p id="latin" class="latin">Telencephalon</p>
       </div>
-      <section class="viewer" aria-label="Просмотр модели">
+      <section class="viewer" id="viewer" aria-label="Просмотр модели">
+        <header class="viewer-header" hidden>
+          <h2 id="viewer-title">Конечный мозг</h2>
+          <button type="button" class="viewer-close" id="collapse-viewer" aria-label="Выйти из полноэкранного режима"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </header>
         <div id="stage">
           <div class="floor"></div>
-          <img id="poster" class="poster" alt="" width="540" height="370">
+          <img id="poster" class="poster" src="previews/7.webp" alt="" width="540" height="370" fetchpriority="high">
           <canvas id="c" tabindex="0" aria-label="Трёхмерная модель. Стрелки вращают, плюс и минус меняют масштаб."></canvas>
           <svg id="lines" aria-hidden="true"></svg>
           <div id="labels"></div>
           <div id="tip" hidden></div>
-          <div class="mode-badge"><span></span><span id="status">Загрузка 3D</span></div>
+          <div class="mode-badge"><span></span><span id="status">Предпросмотр</span></div>
           <div id="camera-tools" class="camera-tools" aria-label="Управление камерой">
+            <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
             <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
             <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
             <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
@@ -72,9 +79,13 @@
           <div id="cam" aria-label="Ракурс" role="group">
             <button data-c="f" disabled>Спереди</button><button data-c="l" disabled>Сбоку</button><button data-c="b" disabled>Сзади</button><button data-c="u" disabled>Сверху</button><button data-c="d" disabled>Снизу</button>
           </div>
-          <div id="load" role="status" hidden></div>
+          <div class="launch-panel" id="launch-panel" hidden>
+            <p id="load" role="status" aria-live="polite"></p>
+            <progress id="load-progress" aria-label="Загрузка 3D-модели" hidden></progress>
+            <button type="button" class="primary" id="start-3d">Открыть 3D</button>
+          </div>
         </div>
-        <div id="bar" class="controls">
+        <div id="bar" class="controls" hidden>
           <div class="control-head">
             <div class="seg" id="view" role="group" aria-label="Режим просмотра">
               <button data-v="out" disabled>Муляж</button><button data-v="cut" disabled>Срезы</button><button data-v="in" disabled hidden>Внутри</button><button data-v="pl" disabled>Разрезы</button><button data-v="str" disabled>Строение</button>
@@ -93,11 +104,14 @@
           <p id="note" hidden></p>
         </div>
       </section>
-      <p class="gesture"><svg><use href="#i-rotate"/></svg><span>Перетаскивайте для поворота <span class="dot">·</span> Колесо или щипок для масштаба</span></p>
+      <div class="workspace-links">
+        <p class="gesture"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span><span class="mouse-hint">Перетащите для поворота, прокрутите для масштаба</span><span class="touch-hint">Один палец — поворот, два — масштаб</span></span></p>
+        <a class="structures-link" href="#structure-list">К структурам <svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+      </div>
     </section>
     <aside class="details" aria-label="Справка по анатомии">
       <section class="card overview-card"><div class="card-heading"><span class="square"><svg><use href="#i-book"/></svg></span><h2>О модели</h2></div><p id="summary"></p><button id="show-notes" class="text-button">Строение и функции <svg><use href="#i-chevron"/></svg></button></section>
-      <section class="card structure-card"><h2>Структуры</h2><p class="hint">Откройте структуру, чтобы увидеть её на модели.</p><div id="landmarks"></div></section>
+      <section class="card structure-card" id="structure-list" aria-labelledby="structure-title"><h2 id="structure-title">Структуры</h2><p class="hint">Откройте структуру, чтобы увидеть её на модели.</p><div id="landmarks"></div></section>
       <section class="card detail-card" id="info-card" hidden><h2 class="sr-only">Описание структуры</h2><div id="info" aria-live="polite"></div></section>
       <section class="card reading-card"><div class="reading-head"><svg><use href="#i-book"/></svg><h2>По пособию</h2></div><p id="reading"></p><button id="sources" class="text-button">Об источниках <svg><use href="#i-chevron"/></svg></button></section>
     </aside>

@@ -1,6 +1,8 @@
 self.onmessage = async ({data: metadata}) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90000);
   try {
-    const response = await fetch("geometry.gz");
+    const response = await fetch("geometry.gz", {signal: controller.signal});
     if (!response.ok || !response.body) throw new Error("Geometry HTTP " + response.status);
     const raw = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     const meshes = metadata.m.map(mesh => prepareMesh(raw,mesh));
@@ -9,6 +11,8 @@ self.onmessage = async ({data: metadata}) => {
     self.postMessage({meshes, volumes},buffers);
   } catch (error) {
     self.postMessage({error:String(error)});
+  } finally {
+    clearTimeout(timeout);
   }
 };
 

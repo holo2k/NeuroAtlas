@@ -1,0 +1,26 @@
+name: neuroatlas
+
+services:
+  static:
+    image: nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    entrypoint: [nginx]
+    command: [-c, /etc/neuroatlas-nginx.conf, -g, "daemon off;"]
+    network_mode: host
+    user: "101:101"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.35
+    mem_limit: 64m
+    pids_limit: 32
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    volumes:
+      - ./nginx.conf:/etc/neuroatlas-nginx.conf:ro
+      - /var/lib/docker/volumes/messenger-server_caddy-data/_data/neuroatlas:/srv/neuroatlas:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"
+        max-file: "2"

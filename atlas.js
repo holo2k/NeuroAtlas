@@ -6,6 +6,16 @@
   const rail = $("#rail");
   const poster = $("#poster");
   const dialog = $("#guide");
+  const viewer = $("#viewer");
+  const launch = $("#launch-panel");
+  const launchMessage = $("#load");
+  const startButton = $("#start-3d");
+  const expandButton = $("#expand-viewer");
+  const collapseButton = $("#collapse-viewer");
+  const touchLayout = matchMedia("(max-width: 700px), (pointer: coarse)");
+  const params = new URLSearchParams(window.location.search);
+  const retryModel = params.get("model");
+  const background = [...document.querySelectorAll(".top,.catalog,.model-heading,.workspace-links,.details,.footer")];
   const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
@@ -15,12 +25,13 @@
     ...Object.entries(models).map(([id, m]) => ({id, model:true, name:m.name, latin:m.latin})),
     ...Object.entries(glossary).map(([id, g]) => ({id, model:false, name:g[0], latin:g[1]}))
   ].map(item => ({...item, key: normalize(item.name), latinKey: normalize(item.latin)}));
-  let activeModel = 7;
+  let activeModel = retryModel !== null && Object.hasOwn(models, retryModel) ? Number(retryModel) : 7;
   let activeChoice = -1;
   let choices = [];
   let engine;
   let pending;
   let showFull = false;
+  let loadState = "idle";
 
   function structureCard(id) {
     const item = glossary[id];
@@ -35,8 +46,10 @@
     if (!m) return;
     if (poster.dataset.model !== String(id)) {
       poster.dataset.model = id;
-      poster.src = "previews/" + id + ".webp";
+      const preview = "previews/" + id + ".webp";
+      if (poster.getAttribute("src") !== preview) poster.src = preview;
       $("#model-title").textContent = m.name;
+      $("#viewer-title").textContent = m.name;
       $("#category").textContent = m.category;
       $("#latin").textContent = m.latin;
       $("#summary").textContent = m.summary;
@@ -132,6 +145,7 @@
     input.value = "";
     input.closest(".search").classList.remove("has-query");
     closeSearch();
+    if (touchLayout.matches) input.blur();
   }
 
   input.addEventListener("input", updateSearch);
@@ -153,7 +167,9 @@
       useChoice(Math.max(0,activeChoice));
     }
   });
-  results.addEventListener("pointerdown", (event) => event.preventDefault());
+  results.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") event.preventDefault();
+  });
   results.addEventListener("click", (event) => {
     const option = event.target.closest("[data-index]");
     if (option) useChoice(Number(option.dataset.index));
@@ -190,6 +206,34 @@
     engine.info();
     if (showFull) $("#info-card").scrollIntoView({block:"nearest"});
   });
+  function expandViewer(expanded) {
+    viewer.classList.toggle("viewer-expanded", expanded);
+    document.documentElement.classList.toggle("viewer-locked", expanded);
+    $(".viewer-header").hidden = !expanded;
+    expandButton.hidden = expanded;
+    for (const element of background) element.inert = expanded;
+    if (expanded) {
+      viewer.setAttribute("role", "dialog");
+      viewer.setAttribute("aria-modal", "true");
+      viewer.setAttribute("aria-labelledby", "viewer-title");
+      collapseButton.focus({preventScroll:true});
+    } else {
+      viewer.removeAttribute("role");
+      viewer.removeAttribute("aria-modal");
+      viewer.removeAttribute("aria-labelledby");
+      expandButton.focus({preventScroll:true});
+    }
+  }
+
+  expandButton.addEventListener("click", () => expandViewer(true));
+  collapseButton.addEventListener("click", () => expandViewer(false));
+  viewer.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && viewer.classList.contains("viewer-expanded")) {
+      event.preventDefault();
+      expandViewer(false);
+    }
+  });
+
   $("#camera-tools").addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (button?.id === "reset-camera") engine?.resetCamera();
@@ -211,6 +255,33 @@
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
 
+  function start3D() {
+    if (loadState !== "idle") return;
+    if (!window.WebGL2RenderingContext || !window.Worker || !window.DecompressionStream) {
+      window.atlasUI.fallback(false);
+      return;
+    }
+    loadState = "loading";
+    launch.hidden = false;
+    launchMessage.textContent = "Загружаем геометрию модели…";
+    $("#status").textContent = "Загрузка 3D";
+    $("#load-progress").hidden = false;
+    startButton.hidden = true;
+    const script = document.createElement("script");
+    script.src = "engine.js";
+    script.addEventListener("error", () => window.atlasUI.fallback(), {once:true});
+    document.head.append(script);
+  }
+
+  startButton.addEventListener("click", () => {
+    if (loadState === "failed") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("3d", "1");
+      url.searchParams.set("model", activeModel);
+      window.location.replace(url);
+    } else start3D();
+  });
+
   showModel(activeModel);
   window.atlasUI = {
     update: showState,
@@ -218,7 +289,9 @@
     ready(api) {
       engine = api;
       $("#status").textContent = "Интерактивная 3D-модель";
-      $("#load").hidden = true;
+      loadState = "ready";
+      launch.hidden = true;
+      $("#bar").hidden = false;
       document.querySelectorAll("#bar button[disabled],#cam button[disabled],#camera-tools button[disabled]").forEach(button => button.disabled = false);
       if (pending) {
         const requested = pending;
@@ -226,20 +299,36 @@
         choose(requested);
       }
     },
-    fallback() {
+    fallback(canRetry = true) {
+      if (viewer.classList.contains("viewer-expanded")) expandViewer(false);
       engine = undefined;
+      loadState = "failed";
       document.body.classList.remove("ok");
       document.body.classList.add("no-3d");
       $("#status").textContent = "Статический вид";
-      $("#load").textContent = "Не удалось запустить 3D. Доступны изображения моделей и справка.";
-      $("#load").hidden = false;
+      $("#bar").hidden = true;
+      $("#load-progress").hidden = true;
+      launchMessage.textContent = canRetry
+        ? "3D недоступно. Можно повторить загрузку или изучать атлас по изображениям."
+        : "В этом браузере доступен атлас с изображениями и описаниями.";
+      startButton.textContent = "Повторить";
+      startButton.hidden = !canRetry;
+      launch.hidden = false;
     }
   };
-  window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "engine.js";
-    script.addEventListener("error", window.atlasUI.fallback);
-    document.head.append(script);
-  }, 0);
+
+  const retry = params.get("3d") === "1";
+  if (retry) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("3d");
+    history.replaceState(null, "", url);
+  }
+  if (retry || (!touchLayout.matches && !navigator.connection?.saveData)) {
+    if (document.readyState === "complete") start3D();
+    else window.addEventListener("load", start3D, {once:true});
+  } else {
+    launchMessage.textContent = "Интерактивная модель";
+    launch.hidden = false;
+  }
 })();
 
