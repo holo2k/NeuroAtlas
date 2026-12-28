@@ -12,10 +12,6 @@
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.8c-1.1 1-1.8 1.4-1.8 2.7m0 3h.01"/></symbol>
-    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></symbol>
-    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 8v8m-4-4h8m-10 4v3h3m6 0h3v-3m0-8V5h-3M9 5H6v3"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5 9-5Zm-8 9 8 4.5 8-4.5M4 17l8 4 8-4"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 13 13 20l-9-9V4h7l9 9Z"/><circle cx="8.3" cy="8.3" r="1"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -44,39 +40,43 @@
   <main id="atlas" class="layout">
     <nav class="catalog" aria-label="Модели">
       <h2>Модели</h2>
-      <div id="rail"><div class="rail-group"><p>Обзор</p><button data-d="0" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cube"/></svg>Весь головной мозг</button><button data-d="9" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-layers"/></svg>Разборный муляж</button></div>
-<div class="rail-group"><p>Большой мозг</p><button data-d="7" aria-pressed="true"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Конечный мозг</button><button data-d="10" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Базальные ядра</button><button data-d="6" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Промежуточный мозг</button></div>
-<div class="rail-group"><p>Ствол мозга и мозжечок</p><button data-d="5" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Средний мозг</button><button data-d="3" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мост</button><button data-d="2" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Продолговатый мозг</button><button data-d="8" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Ромбовидная ямка</button><button data-d="4" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Мозжечок</button></div>
-<div class="rail-group"><p>Спинной мозг</p><button data-d="1" aria-pressed="false"><svg  aria-hidden="true"><use href="#i-cross"/></svg>Спинной мозг</button></div></div>
+      <div id="rail"><div class="rail-group"><p>Обзор</p><button data-d="0" aria-pressed="false">Весь головной мозг</button><button data-d="9" aria-pressed="false">Разборный муляж</button></div>
+<div class="rail-group"><p>Большой мозг</p><button data-d="7" aria-pressed="true">Конечный мозг</button><button data-d="10" aria-pressed="false">Базальные ядра</button><button data-d="6" aria-pressed="false">Промежуточный мозг</button></div>
+<div class="rail-group"><p>Ствол мозга и мозжечок</p><button data-d="5" aria-pressed="false">Средний мозг</button><button data-d="3" aria-pressed="false">Мост</button><button data-d="2" aria-pressed="false">Продолговатый мозг</button><button data-d="8" aria-pressed="false">Ромбовидная ямка</button><button data-d="4" aria-pressed="false">Мозжечок</button></div>
+<div class="rail-group"><p>Спинной мозг</p><button data-d="1" aria-pressed="false">Спинной мозг</button></div></div>
       <select id="mobile-model" aria-label="Выбрать модель"><optgroup label="Обзор"><option value="0">Весь головной мозг</option><option value="9">Разборный муляж</option></optgroup><optgroup label="Большой мозг"><option value="7" selected>Конечный мозг</option><option value="10">Базальные ядра</option><option value="6">Промежуточный мозг</option></optgroup><optgroup label="Ствол мозга и мозжечок"><option value="5">Средний мозг</option><option value="3">Мост</option><option value="2">Продолговатый мозг</option><option value="8">Ромбовидная ямка</option><option value="4">Мозжечок</option></optgroup><optgroup label="Спинной мозг"><option value="1">Спинной мозг</option></optgroup></select>
     </nav>
     <section class="workspace" aria-labelledby="model-title">
       <div class="model-heading">
-        <p id="category">Большой мозг</p>
         <h1 id="model-title">Конечный мозг</h1>
-        <p id="latin" class="latin">Telencephalon</p>
+        <div class="model-meta">
+          <p id="latin" class="latin" lang="la">Telencephalon</p>
+          <p id="category">Большой мозг</p>
+        </div>
       </div>
       <section class="viewer" id="viewer" aria-label="Просмотр модели">
         <header class="viewer-header" hidden>
           <h2 id="viewer-title">Конечный мозг</h2>
           <button type="button" class="viewer-close" id="collapse-viewer" aria-label="Выйти из полноэкранного режима"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
         </header>
+        <div class="viewer-toolbar">
+        <div class="mode-badge"><span aria-hidden="true"></span><span id="status">Предпросмотр</span></div>
+        <div id="camera-tools" class="camera-tools" aria-label="Управление камерой">
+          <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
+          <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
+          <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
+          <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
+        </div>
+        <div id="cam" aria-label="Ракурс" role="group">
+          <button data-c="f" disabled>Спереди</button><button data-c="l" disabled>Сбоку</button><button data-c="b" disabled>Сзади</button><button data-c="u" disabled>Сверху</button><button data-c="d" disabled>Снизу</button>
+        </div>
+        </div>
         <div id="stage">
           <img id="poster" class="poster" src="previews/7.webp" alt="" width="540" height="370" fetchpriority="high">
           <canvas id="c" tabindex="0" aria-label="Трёхмерная модель. Стрелки вращают, плюс и минус меняют масштаб."></canvas>
           <svg id="lines" aria-hidden="true"></svg>
           <div id="labels"></div>
           <div id="tip" hidden></div>
-          <div class="mode-badge"><span></span><span id="status">Предпросмотр</span></div>
-          <div id="camera-tools" class="camera-tools" aria-label="Управление камерой">
-            <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
-            <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
-            <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
-            <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
-          </div>
-          <div id="cam" aria-label="Ракурс" role="group">
-            <button data-c="f" disabled>Спереди</button><button data-c="l" disabled>Сбоку</button><button data-c="b" disabled>Сзади</button><button data-c="u" disabled>Сверху</button><button data-c="d" disabled>Снизу</button>
-          </div>
           <div class="launch-panel" id="launch-panel" hidden>
             <p id="load" role="status" aria-live="polite"></p>
             <progress id="load-progress" aria-label="Загрузка 3D-модели" hidden></progress>

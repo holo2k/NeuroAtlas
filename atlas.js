@@ -296,7 +296,8 @@
     }
     loadState = "loading";
     launch.hidden = false;
-    launchMessage.textContent = "Загружаем геометрию модели…";
+    launchMessage.hidden = false;
+    launchMessage.textContent = "Загружаем модель…";
     $("#status").textContent = "Загрузка 3D";
     $("#load-progress").hidden = false;
     startButton.hidden = true;
@@ -342,6 +343,7 @@
       $("#status").textContent = "Статический вид";
       $("#bar").hidden = true;
       $("#load-progress").hidden = true;
+      launchMessage.hidden = false;
       launchMessage.textContent = canRetry
         ? "3D недоступно. Можно повторить загрузку или изучать атлас по изображениям."
         : "В этом браузере доступен атлас с изображениями и описаниями.";
@@ -361,7 +363,7 @@
     if (document.readyState === "complete") start3D();
     else window.addEventListener("load", start3D, {once:true});
   } else {
-    launchMessage.textContent = "Интерактивная модель";
+    launchMessage.hidden = true;
     launch.hidden = false;
   }
 })();
