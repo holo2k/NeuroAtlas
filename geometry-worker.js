@@ -7,14 +7,36 @@ self.onmessage = async ({data: metadata}) => {
     const raw = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     const meshes = metadata.m.map(mesh => prepareMesh(raw,mesh));
     const volumes = metadata.v.map(volume => raw.slice(volume.o, volume.o + volume.n.reduce((a,b) => a*b,1)));
-    const buffers = meshes.flatMap(mesh => Object.values(mesh).map(array => array.buffer)).concat(volumes);
-    self.postMessage({meshes, volumes},buffers);
+    const sectionIndex = volumes.map((buffer, index) =>
+      indexSections(new Uint8Array(buffer), metadata.v[index].n, metadata.labels));
+    const buffers = meshes.flatMap(mesh => Object.values(mesh).map(array => array.buffer))
+      .concat(volumes, sectionIndex.flat().map(axis => axis.buffer));
+    self.postMessage({meshes, volumes, sectionIndex}, buffers);
   } catch (error) {
     self.postMessage({error:String(error)});
   } finally {
     clearTimeout(timeout);
   }
 };
+
+function indexSections(voxels, [width, height, depth], labels) {
+  const xCounts = new Uint32Array(256 * width);
+  const yCounts = new Uint32Array(256 * height);
+  const zCounts = new Uint32Array(256 * depth);
+  let offset = 0;
+  for (let z = 0; z < depth; z++) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++, offset++) {
+        const label = labels[voxels[offset]];
+        if (!label) continue;
+        xCounts[label * width + x]++;
+        yCounts[label * height + y]++;
+        zCounts[label * depth + z]++;
+      }
+    }
+  }
+  return [xCounts, yCounts, zCounts];
+}
 
 function prepareMesh(raw, mesh) {
   const count = mesh.nv;

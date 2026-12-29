@@ -18,6 +18,7 @@
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.6 6M4 5v6h6"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6a9 9 0 0 0-8-2v14a10 10 0 0 1 8 2 10 10 0 0 1 8-2V4a9 9 0 0 0-8 2Zm0 0v14"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19 11a7 7 0 0 0-12-5l-3 3m0-5v5h5m-4 4a7 7 0 0 0 12 5l3-3m0 5v-5h-5"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -65,6 +66,7 @@
             <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
             <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
             <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
+            <button type="button" id="pan-camera" aria-pressed="false" title="Перемещать камеру" aria-label="Перемещать камеру" disabled><svg aria-hidden="true"><use href="#i-pan"/></svg></button>
             <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
           </div>
           <div id="cam" aria-label="Ракурс" role="group">
@@ -79,7 +81,7 @@
         </div>
         <div id="stage">
           <img id="poster" class="poster" src="previews/7.webp" alt="" width="540" height="370" fetchpriority="high">
-          <canvas id="c" tabindex="0" aria-label="Трёхмерная модель. Стрелки вращают, плюс и минус меняют масштаб."></canvas>
+          <canvas id="c" tabindex="0" aria-label="Трёхмерная модель. Стрелки вращают. Shift и стрелки перемещают камеру. Плюс и минус меняют масштаб."></canvas>
           <canvas id="structure-outline" aria-hidden="true" hidden></canvas>
           <svg id="lines" aria-hidden="true"></svg>
           <div id="labels"></div>
@@ -97,7 +99,7 @@
             </div>
             <div class="view-actions">
               <button class="toggle" id="lab" aria-pressed="false" disabled><svg><use href="#i-tag"/></svg><span>Подписи</span></button>
-              <button class="toggle" id="detail-quality" aria-pressed="false" disabled>Чёткость HD</button>
+              <button class="toggle" id="detail-quality" aria-pressed="false" title="Повышает разрешение и детализацию освещения" disabled>Чёткость HD</button>
               <button class="toggle" id="quiz" aria-pressed="false" disabled><svg><use href="#i-eye"/></svg><span>Самопроверка</span></button>
             </div>
           </div>
@@ -111,7 +113,7 @@
         </div>
       </section>
       <div class="workspace-links">
-        <p class="gesture"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span><span class="mouse-hint">Перетащите для поворота, прокрутите для масштаба</span><span class="touch-hint">Один палец — поворот, два — масштаб</span></span></p>
+        <p class="gesture"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span><span class="mouse-hint">Перетащите для поворота. Shift и перетаскивание двигают камеру.</span><span class="touch-hint">Один палец вращает. Два перемещают и меняют масштаб.</span><span class="pan-hint">Перетащите сцену, чтобы посмотреть выше, ниже или сбоку.</span></span></p>
       </div>
     </section>
     <aside class="details" aria-label="Справка по анатомии">

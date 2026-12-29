@@ -15,6 +15,7 @@
   const startButton = $("#start-3d");
   const expandButton = $("#expand-viewer");
   const collapseButton = $("#collapse-viewer");
+  const panButton = $("#pan-camera");
   const detailQuality = $("#detail-quality");
   const touchLayout = matchMedia("(max-width: 700px), (pointer: coarse)");
   const params = new URLSearchParams(window.location.search);
@@ -237,14 +238,14 @@
     const mobile = touchLayout.matches;
     const isSection = view === "cut" || view === "pl";
     const hd = detailQuality.getAttribute("aria-pressed") === "true";
-    const maxPixels = hd ? 3200000 : mobile
-      ? (isSection ? 1200000 : 800000)
-      : (isSection ? 2450000 : 1650000);
-    const maxRatio = hd || (!mobile && isSection) ? 2 : mobile ? (isSection ? 1.5 : 1.25) : 1.65;
-    const samples = hd ? 680 : isSection ? (mobile ? 390 : 530) : (mobile ? 255 : 330);
+    const maxPixels = hd ? 3400000 : mobile ? 800000 : 1250000;
+    const deviceRatio = window.devicePixelRatio || 1;
+    const maxRatio = hd ? Math.min(2, Math.max(1.8, deviceRatio)) : Math.min(deviceRatio, mobile ? 1.25 : 1.35);
+    const samples = hd ? 680 : isSection ? (mobile ? 390 : 530) : (mobile ? 285 : 390);
     return {
-      ratio: Math.min(window.devicePixelRatio || 1, maxRatio, Math.sqrt(maxPixels / (width * height))),
+      ratio: Math.min(maxRatio, Math.sqrt(maxPixels / (width * height))),
       samples,
+      hd,
     };
   }
 
@@ -292,16 +293,28 @@
     }
   });
 
+  function showReadyStatus() {
+    $("#status").textContent = panButton.getAttribute("aria-pressed") === "true" ? "Сдвиг камеры" : "3D-модель";
+  }
+
+  function setPanMode(enabled) {
+    panButton.setAttribute("aria-pressed", String(enabled));
+    viewer.classList.toggle("pan-mode", enabled);
+    engine?.setPanMode(enabled);
+    showReadyStatus();
+  }
+
   $("#camera-tools").addEventListener("click", (event) => {
     const button = event.target.closest("button");
-    if (button?.id === "reset-camera") engine?.resetCamera();
+    if (button?.id === "pan-camera") setPanMode(panButton.getAttribute("aria-pressed") !== "true");
+    else if (button?.id === "reset-camera") engine?.resetCamera();
     else if (button?.dataset.zoom) engine?.zoom(Number(button.dataset.zoom));
   });
 
   function showGuide(type) {
     $("#guide-body").innerHTML = type === "sources" ?
       '<h2>Источники</h2><p><strong>Анатомия центральной нервной системы.</strong> Учебно-методическое пособие. Составители А. Савина и А. Беликова, УрФУ, Екатеринбург, 2026.</p><p>Геометрия взята из учебной HTML-модели Савиной А. И. и основана на BodyParts3D, © The Database Center for Life Science. Сетки в исходной модели упрощены, внутренние структуры и проводящие пути местами показаны схематично.</p><p><a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">Лицензия геометрии CC BY-SA 2.1 JP</a></p>' :
-      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. С клавиатуры работают стрелки, + и −. Чтобы рассмотреть мелкие структуры, разверните модель и включите «Чёткость HD».</li><li>Переключите режим просмотра, чтобы открыть срез или внутреннее строение. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
+      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. Нажмите кнопку с четырьмя стрелками и перетаскивайте, чтобы двигать камеру. На компьютере также работают Shift с перетаскиванием или стрелками. «Чёткость HD» повышает разрешение модели и проявляет рельеф поверхности.</li><li>Выберите структуру в списке или поиске, чтобы приблизить её. Для внутренних структур атлас открывает подходящий срез или вид изнутри. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
     if (!dialog.open) dialog.showModal();
   }
   $("#help").onclick = () => showGuide("help");
@@ -315,7 +328,7 @@
 
   function clearOutline() {
     structureOutline.hidden = true;
-    if (loadState === "ready") $("#status").textContent = "Интерактивная 3D-модель";
+    if (loadState === "ready") showReadyStatus();
   }
 
   function drawStructureOutline(pixels, width, height, id, parts) {
@@ -431,7 +444,7 @@
     drawStructureMarker,
     ready(api) {
       engine = api;
-      $("#status").textContent = "Интерактивная 3D-модель";
+      showReadyStatus();
       loadState = "ready";
       launch.hidden = true;
       $("#bar").hidden = false;

@@ -128,6 +128,8 @@ svg {
 }
 #c:focus-visible { outline: 2px solid var(--on-stage); outline-offset: -3px }
 #c:active { cursor: grabbing }
+.pan-mode #c { cursor: move !important }
+#pan-camera[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--paper) }
 .ok #c { visibility: visible }
 .ok .poster { visibility: hidden }
 #structure-outline, #labels, #lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
@@ -225,7 +227,9 @@ svg {
 .workspace-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; padding-top: 3px }
 .gesture { display: none; gap: 7px; align-items: center; color: var(--muted); font-size: 12px }
 .gesture svg { width: 15px; height: 15px }
-.touch-hint { display: none }
+.touch-hint, .pan-hint { display: none }
+.pan-mode .gesture .mouse-hint, .pan-mode .gesture .touch-hint { display: none }
+.pan-mode .pan-hint { display: inline }
 .ok .gesture { display: flex }
 .launch-panel:has(#load[hidden]) { border: 0; background: transparent; padding: 0 }
 ::selection { color: var(--ink); background: #c3ded9 }
@@ -339,6 +343,7 @@ dialog li + li { margin-top: 7px }
   #expand-viewer span { display: none }
   #cam button { min-height: 44px; padding-inline: 6px }
   .viewer-toolbar { gap: 5px 4px; padding: 4px }
+  .camera-tools { gap: 3px }
   .lb { font-size: 12px; padding: 4px 6px }
   .controls { padding: 7px 8px }
   .control-head { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) }
