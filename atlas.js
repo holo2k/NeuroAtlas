@@ -299,7 +299,7 @@
 
   function setPanMode(enabled) {
     panButton.setAttribute("aria-pressed", String(enabled));
-    viewer.classList.toggle("pan-mode", enabled);
+    viewer.closest(".workspace").classList.toggle("pan-mode", enabled);
     engine?.setPanMode(enabled);
     showReadyStatus();
   }
