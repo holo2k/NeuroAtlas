@@ -16,7 +16,7 @@
   const expandButton = $("#expand-viewer");
   const collapseButton = $("#collapse-viewer");
   const panButton = $("#pan-camera");
-  const detailQuality = $("#detail-quality");
+  const lightRendering = $("#light-rendering");
   const touchLayout = matchMedia("(max-width: 700px), (pointer: coarse)");
   const params = new URLSearchParams(window.location.search);
   const retryModel = params.get("model");
@@ -236,22 +236,26 @@
   });
   function renderProfile(width, height, view) {
     const mobile = touchLayout.matches;
+    const light = lightRendering.getAttribute("aria-pressed") === "true";
     const isSection = view === "cut" || view === "pl";
-    const hd = detailQuality.getAttribute("aria-pressed") === "true";
-    const maxPixels = hd ? 3400000 : mobile ? 800000 : 1250000;
+    const pixels = width * height;
     const deviceRatio = window.devicePixelRatio || 1;
-    const maxRatio = hd ? Math.min(2, Math.max(1.8, deviceRatio)) : Math.min(deviceRatio, mobile ? 1.25 : 1.35);
-    const samples = hd ? 680 : isSection ? (mobile ? 390 : 530) : (mobile ? 285 : 390);
+    const qualityBudget = mobile ? 2800000 : 6000000;
+    const lightBudget = mobile ? 420000 : 720000;
+    const ratio = light
+      ? Math.min(.75, Math.sqrt(lightBudget / pixels))
+      : Math.min(3, Math.max(2.5, deviceRatio * 1.2), Math.sqrt(qualityBudget / pixels));
     return {
-      ratio: Math.min(maxRatio, Math.sqrt(maxPixels / (width * height))),
-      samples,
-      hd,
+      ratio,
+      motionRatio: Math.min(ratio, mobile ? 1.3 : 1.25, Math.sqrt(1250000 / pixels)),
+      samples: light ? (isSection ? 390 : 300) : (mobile ? 560 : 780),
+      detailed: !light,
     };
   }
 
-  detailQuality.addEventListener("click", () => {
-    const enabled = detailQuality.getAttribute("aria-pressed") === "true";
-    detailQuality.setAttribute("aria-pressed", String(!enabled));
+  lightRendering.addEventListener("click", () => {
+    const enabled = lightRendering.getAttribute("aria-pressed") === "true";
+    lightRendering.setAttribute("aria-pressed", String(!enabled));
     engine?.refreshResolution();
   });
 
@@ -314,7 +318,7 @@
   function showGuide(type) {
     $("#guide-body").innerHTML = type === "sources" ?
       '<h2>Источники</h2><p><strong>Анатомия центральной нервной системы.</strong> Учебно-методическое пособие. Составители А. Савина и А. Беликова, УрФУ, Екатеринбург, 2026.</p><p>Геометрия взята из учебной HTML-модели Савиной А. И. и основана на BodyParts3D, © The Database Center for Life Science. Сетки в исходной модели упрощены, внутренние структуры и проводящие пути местами показаны схематично.</p><p><a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">Лицензия геометрии CC BY-SA 2.1 JP</a></p>' :
-      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. Нажмите кнопку с четырьмя стрелками и перетаскивайте, чтобы двигать камеру. На компьютере также работают Shift с перетаскиванием или стрелками. «Чёткость HD» повышает разрешение модели и проявляет рельеф поверхности.</li><li>Выберите структуру в списке или поиске, чтобы приблизить её. Для внутренних структур атлас открывает подходящий срез или вид изнутри. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
+      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. Нажмите кнопку с четырьмя стрелками и перетаскивайте, чтобы двигать камеру. На компьютере также работают Shift с перетаскиванием или стрелками. По умолчанию модель отображается в высоком качестве с детальным освещением. «Лёгкий режим» снижает разрешение и упрощает материал.</li><li>Выберите структуру в списке или поиске, чтобы приблизить её. Для внутренних структур атлас открывает подходящий срез или вид изнутри. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
     if (!dialog.open) dialog.showModal();
   }
   $("#help").onclick = () => showGuide("help");

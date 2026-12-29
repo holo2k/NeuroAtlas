@@ -9,15 +9,71 @@ self.onmessage = async ({data: metadata}) => {
     const volumes = metadata.v.map(volume => raw.slice(volume.o, volume.o + volume.n.reduce((a,b) => a*b,1)));
     const sectionIndex = volumes.map((buffer, index) =>
       indexSections(new Uint8Array(buffer), metadata.v[index].n, metadata.labels));
+    const tissueTexture = makeTissueTexture();
     const buffers = meshes.flatMap(mesh => Object.values(mesh).map(array => array.buffer))
-      .concat(volumes, sectionIndex.flat().map(axis => axis.buffer));
-    self.postMessage({meshes, volumes, sectionIndex}, buffers);
+      .concat(volumes, sectionIndex.flat().map(axis => axis.buffer), tissueTexture.pixels.buffer);
+    self.postMessage({meshes, volumes, sectionIndex, tissueTexture}, buffers);
   } catch (error) {
     self.postMessage({error:String(error)});
   } finally {
     clearTimeout(timeout);
   }
 };
+
+// Periodic, object-space material: height, mottling and roughness in separate channels.
+function makeTissueTexture() {
+  const size = 256;
+  const pixels = new Uint8Array(size * size * 4);
+  const patches = periodicNoise(8, 8, 3601);
+  const folds = periodicNoise(19, 23, 1671);
+  const pores = periodicNoise(47, 47, 8481);
+  const fibers = periodicNoise(33, 72, 179);
+  const fine = periodicNoise(93, 93, 695);
+  const warp = periodicNoise(13, 13, 643);
+  const byte = value => Math.round(Math.max(0, Math.min(1, value)) * 255);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      const shift = (warp(u, v) - .5) * .075;
+      const mottling = patches(u + shift, v - shift);
+      const fold = folds(u + shift, v - shift);
+      const surface = pores(u - shift, v + shift);
+      const grain = fibers(u + shift, v + shift);
+      const fineDetail = fine(u, v);
+      const pixel = (y * size + x) * 4;
+      pixels[pixel] = byte(.57 * fold + .28 * surface + .10 * grain + .05 * fineDetail);
+      pixels[pixel + 1] = byte(.66 * mottling + .24 * surface + .10 * grain);
+      pixels[pixel + 2] = byte(.55 * surface + .45 * grain);
+      pixels[pixel + 3] = 255;
+    }
+  }
+  return {size, pixels};
+}
+
+function periodicNoise(columns, rows, seed) {
+  const values = new Float32Array(columns * rows);
+  let state = seed;
+  for (let i = 0; i < values.length; i++) {
+    state = Math.imul(1664525, state) + 1013904223 >>> 0;
+    values[i] = state / 4294967296;
+  }
+
+  return (u, v) => {
+    const x = (u - Math.floor(u)) * columns;
+    const y = (v - Math.floor(v)) * rows;
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    const x1 = (x0 + 1) % columns, y1 = (y0 + 1) % rows;
+    const dx = x - x0, dy = y - y0;
+    const tx = dx * dx * (3 - 2 * dx), ty = dy * dy * (3 - 2 * dy);
+    const a = values[y0 * columns + x0];
+    const b = values[y0 * columns + x1];
+    const c = values[y1 * columns + x0];
+    const d = values[y1 * columns + x1];
+    const top = a + (b - a) * tx;
+    const bottom = c + (d - c) * tx;
+    return top + (bottom - top) * ty;
+  };
+}
 
 function indexSections(voxels, [width, height, depth], labels) {
   const xCounts = new Uint32Array(256 * width);
