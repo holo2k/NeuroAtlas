@@ -60,16 +60,22 @@
           <button type="button" class="viewer-close" id="collapse-viewer" aria-label="Выйти из полноэкранного режима"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
         </header>
         <div class="viewer-toolbar">
-        <div class="mode-badge"><span aria-hidden="true"></span><span id="status">Предпросмотр</span></div>
-        <div id="camera-tools" class="camera-tools" aria-label="Управление камерой">
-          <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
-          <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
-          <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
-          <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
-        </div>
-        <div id="cam" aria-label="Ракурс" role="group">
-          <button data-c="f" disabled>Спереди</button><button data-c="l" disabled>Сбоку</button><button data-c="b" disabled>Сзади</button><button data-c="u" disabled>Сверху</button><button data-c="d" disabled>Снизу</button>
-        </div>
+          <div class="mode-badge"><span aria-hidden="true"></span><span id="status">Предпросмотр</span></div>
+          <div id="camera-tools" class="camera-tools" aria-label="Управление камерой">
+            <button type="button" id="expand-viewer" title="На весь экран" aria-label="На весь экран" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg><span>На весь экран</span></button>
+            <button type="button" data-zoom="1" title="Приблизить" aria-label="Приблизить" disabled><svg><use href="#i-plus"/></svg></button>
+            <button type="button" data-zoom="-1" title="Отдалить" aria-label="Отдалить" disabled><svg><use href="#i-minus"/></svg></button>
+            <button type="button" id="reset-camera" title="Сбросить ракурс" aria-label="Сбросить ракурс" disabled><svg><use href="#i-reset"/></svg></button>
+          </div>
+          <div id="cam" aria-label="Ракурс" role="group">
+            <button data-c="f" disabled>Спереди</button><button data-c="l" disabled>Сбоку</button><button data-c="b" disabled>Сзади</button><button data-c="u" disabled>Сверху</button><button data-c="d" disabled>Снизу</button>
+          </div>
+          <div class="structure-picker">
+            <label for="structure-select">Структура</label>
+            <select id="structure-select">
+              <option value="" selected disabled>Выберите структуру</option>
+            </select>
+          </div>
         </div>
         <div id="stage">
           <img id="poster" class="poster" src="previews/7.webp" alt="" width="540" height="370" fetchpriority="high">
@@ -105,12 +111,10 @@
       </section>
       <div class="workspace-links">
         <p class="gesture"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span><span class="mouse-hint">Перетащите для поворота, прокрутите для масштаба</span><span class="touch-hint">Один палец — поворот, два — масштаб</span></span></p>
-        <a class="structures-link" href="#structure-list">К структурам <svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
       </div>
     </section>
     <aside class="details" aria-label="Справка по анатомии">
       <section class="card overview-card"><div class="card-heading"><span class="square"><svg><use href="#i-book"/></svg></span><h2>О модели</h2></div><p id="summary"></p><button id="show-notes" class="text-button">Строение и функции <svg><use href="#i-chevron"/></svg></button></section>
-      <section class="card structure-card" id="structure-list" aria-labelledby="structure-title"><h2 id="structure-title">Структуры</h2><p class="hint">Откройте структуру, чтобы увидеть её на модели.</p><div id="landmarks"></div></section>
       <section class="card detail-card" id="info-card" hidden><h2 class="sr-only">Описание структуры</h2><div id="info" aria-live="polite"></div></section>
       <section class="card reading-card"><div class="reading-head"><svg><use href="#i-book"/></svg><h2>По пособию</h2></div><p id="reading"></p><button id="sources" class="text-button">Об источниках <svg><use href="#i-chevron"/></svg></button></section>
     </aside>

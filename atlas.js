@@ -7,6 +7,8 @@
   const poster = $("#poster");
   const dialog = $("#guide");
   const viewer = $("#viewer");
+  const structureSelect = $("#structure-select");
+  const structurePlaceholder = structureSelect.options[0];
   const launch = $("#launch-panel");
   const launchMessage = $("#load");
   const startButton = $("#start-3d");
@@ -17,7 +19,6 @@
   const params = new URLSearchParams(window.location.search);
   const retryModel = params.get("model");
   const background = [...document.querySelectorAll(".top,.catalog,.model-heading,.workspace-links,.details,.footer")];
-  const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
@@ -34,6 +35,23 @@
   let showFull = false;
   let loadState = "idle";
   let labelsManuallySet = false;
+  let extraStructureOption;
+
+  function selectStructure(id) {
+    const name = glossary[id]?.[0];
+    const value = name ? String(id) : "";
+    if (extraStructureOption && extraStructureOption.value !== value) {
+      extraStructureOption.remove();
+      extraStructureOption = undefined;
+    }
+    structureSelect.value = value;
+    if (name && structureSelect.selectedIndex === -1) {
+      // A structure selected on the model or through search may be outside the usual choices.
+      extraStructureOption = new Option(name, value);
+      structureSelect.add(extraStructureOption);
+      structureSelect.value = value;
+    }
+  }
 
   function structureCard(id) {
     const item = glossary[id];
@@ -41,6 +59,15 @@
     $("#info-card").hidden = false;
     $("#info").innerHTML = '<section class="one"><h2>' + escape(item[0]) + '</h2><p class="la">' +
       escape(item[1]) + '</p><p>' + escape(item[2]) + '</p></section>';
+  }
+
+  function showStructureOptions(model) {
+    const group = document.createElement("optgroup");
+    group.label = model.name;
+    group.append(...model.items.map(id => new Option(glossary[id][0], id)));
+    structureSelect.replaceChildren(structurePlaceholder, group);
+    extraStructureOption = undefined;
+    structureSelect.value = "";
   }
 
   function showModel(id) {
@@ -59,31 +86,30 @@
       for (const button of rail.querySelectorAll("button")) {
         button.setAttribute("aria-pressed", button.dataset.d === String(id));
       }
-      const landmarks = $("#landmarks");
-      landmarks.innerHTML = m.items.map(key => '<button data-id="' + key +
-        '" aria-pressed="false"><span class="marker"></span>' + escape(glossary[key][0]) +
-        icon("chevron") + '</button>').join("");
     }
     $("#mobile-model").value = id;
     activeModel = id;
   }
 
   function showState(state, markup) {
+    // Following a structure can change the 3D view. Keep the current list available.
+    if (state.d !== activeModel && !state.sel) showStructureOptions(models[state.d]);
     showModel(state.d);
     $("#info-card").hidden = !state.sel && !showFull;
     if (!$("#info-card").hidden) $("#info").innerHTML = markup;
-    for (const button of $("#landmarks").querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", "i" + button.dataset.id === state.sel);
-    }
+    selectStructure(state.sel?.startsWith("i") ? state.sel.slice(1) : "");
   }
 
   function choose(entry) {
     showFull = false;
     if (entry.model) {
-      showModel(Number(entry.id));
+      const id = Number(entry.id);
+      showModel(id);
+      showStructureOptions(models[id]);
       $("#info-card").hidden = true;
-      engine?.open(Number(entry.id));
+      engine?.open(id);
     } else {
+      selectStructure(entry.id);
       structureCard(entry.id);
       if (engine) {
         try {
@@ -194,10 +220,8 @@
     const button = event.target.closest("[data-d]");
     if (button) choose({id:button.dataset.d, model:true});
   });
-  $("#landmarks").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-id]");
-    if (!button) return;
-    choose({id:button.dataset.id, model:false});
+  structureSelect.addEventListener("change", () => {
+    choose({id:structureSelect.value, model:false});
   });
   $("#show-notes").addEventListener("click", () => {
     if (!engine) {
@@ -317,6 +341,7 @@
   });
 
   showModel(activeModel);
+  showStructureOptions(models[activeModel]);
   window.atlasUI = {
     update: showState,
     model: () => activeModel,
