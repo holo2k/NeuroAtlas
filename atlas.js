@@ -17,6 +17,7 @@
   const collapseButton = $("#collapse-viewer");
   const panButton = $("#pan-camera");
   const lightRendering = $("#light-rendering");
+  const naturalColors = $("#natural-colors");
   const touchLayout = matchMedia("(max-width: 700px), (pointer: coarse)");
   const params = new URLSearchParams(window.location.search);
   const retryModel = params.get("model");
@@ -247,7 +248,6 @@
       : Math.min(3, Math.max(2.5, deviceRatio * 1.2), Math.sqrt(qualityBudget / pixels));
     return {
       ratio,
-      motionRatio: Math.min(ratio, mobile ? 1.3 : 1.25, Math.sqrt(1250000 / pixels)),
       samples: light ? (isSection ? 390 : 300) : (mobile ? 560 : 780),
       detailed: !light,
     };
@@ -257,6 +257,13 @@
     const enabled = lightRendering.getAttribute("aria-pressed") === "true";
     lightRendering.setAttribute("aria-pressed", String(!enabled));
     engine?.refreshResolution();
+  });
+
+  naturalColors.addEventListener("click", () => {
+    const next = naturalColors.getAttribute("aria-pressed") !== "true";
+    naturalColors.setAttribute("aria-pressed", String(next));
+    naturalColors.title = next ? "Вернуться к цветам отделов" : "Показать естественные оттенки тканей";
+    engine?.setNaturalColors(next);
   });
 
   $("#lab").addEventListener("click", (event) => {
@@ -318,7 +325,7 @@
   function showGuide(type) {
     $("#guide-body").innerHTML = type === "sources" ?
       '<h2>Источники</h2><p><strong>Анатомия центральной нервной системы.</strong> Учебно-методическое пособие. Составители А. Савина и А. Беликова, УрФУ, Екатеринбург, 2026.</p><p>Геометрия взята из учебной HTML-модели Савиной А. И. и основана на BodyParts3D, © The Database Center for Life Science. Сетки в исходной модели упрощены, внутренние структуры и проводящие пути местами показаны схематично.</p><p><a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">Лицензия геометрии CC BY-SA 2.1 JP</a></p>' :
-      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. Нажмите кнопку с четырьмя стрелками и перетаскивайте, чтобы двигать камеру. На компьютере также работают Shift с перетаскиванием или стрелками. По умолчанию модель отображается в высоком качестве с детальным освещением. «Лёгкий режим» снижает разрешение и упрощает материал.</li><li>Выберите структуру в списке или поиске, чтобы приблизить её. Для внутренних структур атлас открывает подходящий срез или вид изнутри. Ползунки меняют положение среза и раздвигают части модели.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
+      '<h2>Как пользоваться</h2><ul><li>Выберите модель в каталоге. В строке поиска можно ввести русское или латинское название.</li><li>Перетащите модель для поворота. Колесо мыши и щипок меняют масштаб. Нажмите кнопку с четырьмя стрелками и перетаскивайте, чтобы двигать камеру. На компьютере также работают Shift с перетаскиванием или стрелками. По умолчанию модель отображается в высоком качестве с детальным освещением. «Лёгкий режим» снижает разрешение и упрощает материал.</li><li>Выберите структуру в списке или поиске, чтобы приблизить её. Для внутренних структур атлас открывает подходящий срез или вид изнутри. Ползунки меняют положение среза и раздвигают части модели. «Естественные цвета» переключают палитру модели и срезов.</li><li>Включите «Подписи» для названий. В режиме «Самопроверка» нажмите на знак вопроса, чтобы открыть ответ.</li></ul>';
     if (!dialog.open) dialog.showModal();
   }
   $("#help").onclick = () => showGuide("help");
@@ -329,6 +336,25 @@
     if (event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
+
+  function makeSectionPalette() {
+    // Anatomical label IDs from the atlas volume. Colors approximate gross tissue appearance.
+    const colorGroups = [
+      {color:0xb29489, ids:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 39, 58, 59, 100, 101, 198]},
+      {color:0xe4d2b7, ids:[18, 19, 20, 21, 22, 30, 33, 35, 36, 37, 48, 50, 51, 52, 57, 60, 64, 71, 72, 73, 74, 78, 79, 88, 89, 91, 102, 108, 109, 119, 124, 125, 126, 131, 132, 133, 135, 140, 141, 142, 211, 217, 233]},
+      {color:0xb49180, ids:[23, 24, 27, 40, 45, 46, 49, 53, 54, 55, 56, 103, 104, 105, 106]},
+      {color:0xc2a78b, ids:[25, 26]},
+      {color:0xa98276, ids:[28, 29, 41, 44, 62, 63, 67, 68, 77, 80, 81, 82, 83, 84, 85, 86, 87, 92, 130]},
+      {color:0x5d4944, ids:[31, 34, 47, 110, 112, 136, 199]},
+      {color:0x855446, ids:[32, 42, 43]},
+      {color:0x64504c, ids:[66]},
+    ];
+    const pixels = new Uint8Array(256 * 4);
+    const set = (id, value) => pixels.set([value >> 16 & 255, value >> 8 & 255, value & 255, 255], id * 4);
+    for (let id = 0; id < 256; id++) set(id, 0xb9a094);
+    for (const {color, ids} of colorGroups) for (const id of ids) set(id, color);
+    return pixels;
+  }
 
   function clearOutline() {
     structureOutline.hidden = true;
@@ -443,6 +469,7 @@
     update: showState,
     model: () => activeModel,
     renderProfile,
+    makeSectionPalette,
     clearOutline,
     drawStructureOutline,
     drawStructureMarker,
