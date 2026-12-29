@@ -130,10 +130,11 @@ svg {
 #c:active { cursor: grabbing }
 .ok #c { visibility: visible }
 .ok .poster { visibility: hidden }
-#labels, #lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+#structure-outline, #labels, #lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 #lines path { fill: none; stroke: #f0dfc9; stroke-opacity: .65; stroke-width: 1 }
 #lines circle { fill: #f5e6ca; stroke: var(--stage); stroke-width: 1 }
-#lines .on { stroke: #ffe09f; stroke-opacity: 1 }
+#lines path.on { stroke: #72edff; stroke-width: 1.5; stroke-opacity: 1 }
+#lines circle.on { fill: #72edff; stroke: #14424d; stroke-width: 1.5 }
 .lb {
   position: absolute; top: 0; left: 0; width: max-content; overflow-wrap: anywhere;
   border: 1px solid var(--stage-rule); color: var(--on-stage); background: #19393e;
@@ -141,7 +142,7 @@ svg {
 }
 .lb.l { text-align: left }
 .lb.r { text-align: right }
-.lb.on { background: #e6ca82; color: #15292b }
+.lb.on { background: #b7f4ff; color: #102b30 }
 .lb.q { min-width: 36px; text-align: center; font-weight: 750 }
 #tip {
   position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none;

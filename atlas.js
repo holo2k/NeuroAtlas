@@ -8,6 +8,7 @@
   const dialog = $("#guide");
   const viewer = $("#viewer");
   const structureSelect = $("#structure-select");
+  const structureOutline = $("#structure-outline");
   const structurePlaceholder = structureSelect.options[0];
   const launch = $("#launch-panel");
   const launchMessage = $("#load");
@@ -312,6 +313,85 @@
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
 
+  function clearOutline() {
+    structureOutline.hidden = true;
+    if (loadState === "ready") $("#status").textContent = "Интерактивная 3D-модель";
+  }
+
+  function drawStructureOutline(pixels, width, height, id, parts) {
+    const mask = new Uint8Array(width * height);
+    let left = width, right = -1, top = height, bottom = -1;
+    for (let y = 0; y < height; y++) {
+      const row = y * width;
+      const source = (height - 1 - y) * width * 4;
+      for (let x = 0; x < width; x++) {
+        const offset = source + x * 4;
+        const part = pixels[offset + 3] & 127;
+        if (!part || !(parts ? parts.has(part) : pixels[offset] === id)) continue;
+        mask[row + x] = 1;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+    if (right < 0) return false;
+
+    const context = structureOutline.getContext("2d");
+    structureOutline.width = width;
+    structureOutline.height = height;
+    const image = context.createImageData(width, height);
+    const line = Math.max(1, Math.round(2 * width / $("#stage").clientWidth));
+    const radius = line + 1;
+
+    // Draw the edge outside the mask so the atlas colors remain visible inside it.
+    for (let y = Math.max(0, top - radius); y <= Math.min(height - 1, bottom + radius); y++) {
+      for (let x = Math.max(0, left - radius); x <= Math.min(width - 1, right + radius); x++) {
+        if (mask[y * width + x]) continue;
+        let distance = radius * radius + 1;
+        for (let dy = Math.max(-radius, -y); dy <= Math.min(radius, height - 1 - y); dy++) {
+          const row = (y + dy) * width;
+          for (let dx = Math.max(-radius, -x); dx <= Math.min(radius, width - 1 - x); dx++) {
+            const squared = dx * dx + dy * dy;
+            if (squared < distance && mask[row + x + dx]) distance = squared;
+          }
+        }
+        if (distance > radius * radius) continue;
+        const offset = (y * width + x) * 4;
+        const bright = distance <= line * line;
+        image.data[offset] = bright ? 105 : 12;
+        image.data[offset + 1] = bright ? 239 : 75;
+        image.data[offset + 2] = bright ? 255 : 86;
+        image.data[offset + 3] = bright ? 255 : 200;
+      }
+    }
+    context.putImageData(image, 0, 0);
+    structureOutline.hidden = false;
+    return true;
+  }
+
+  function drawStructureMarker(point) {
+    if (!point) {
+      $("#status").textContent = "Структура вне текущего ракурса";
+      return;
+    }
+    const stage = $("#stage");
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    structureOutline.width = Math.round(stage.clientWidth * scale);
+    structureOutline.height = Math.round(stage.clientHeight * scale);
+    const context = structureOutline.getContext("2d");
+    context.scale(scale, scale);
+    context.beginPath();
+    context.arc(point.x * stage.clientWidth, point.y * stage.clientHeight, 6, 0, Math.PI * 2);
+    context.strokeStyle = "#14424d";
+    context.lineWidth = 5;
+    context.stroke();
+    context.strokeStyle = "#72edff";
+    context.lineWidth = 2.5;
+    context.stroke();
+    structureOutline.hidden = false;
+  }
+
   function start3D() {
     if (loadState !== "idle") return;
     if (!window.WebGL2RenderingContext || !window.Worker || !window.DecompressionStream) {
@@ -346,6 +426,9 @@
     update: showState,
     model: () => activeModel,
     renderProfile,
+    clearOutline,
+    drawStructureOutline,
+    drawStructureMarker,
     ready(api) {
       engine = api;
       $("#status").textContent = "Интерактивная 3D-модель";
@@ -363,6 +446,7 @@
       if (viewer.classList.contains("viewer-expanded")) expandViewer(false);
       engine = undefined;
       loadState = "failed";
+      clearOutline();
       document.body.classList.remove("ok");
       document.body.classList.add("no-3d");
       $("#status").textContent = "Статический вид";
